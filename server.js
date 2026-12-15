@@ -1,15 +1,18 @@
 const express = require('express');
 const path = require('path');
-
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Let Express read JSON from frontend
 app.use(express.json());
 
-// Serve front-end files from /public folder
-// So http://localhost:3000/ shows index.html
-app.use(express.static(path.join(__dirname, 'public/login.html')));
+// Serve front-end files from /public folder - FIXED
+app.use(express.static(path.join(__dirname, 'public')));
+
+// When someone opens / -> show login.html - FIXED
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
 
 // Fake database - in memory
 let users = [
@@ -18,7 +21,6 @@ let users = [
 ];
 
 // ========== API ROUTES ==========
-
 // GET /api/users -> Get all users
 app.get('/api/users', (req, res) => {
   res.json(users);
@@ -36,12 +38,7 @@ app.get('/api/users/:id', (req, res) => {
 app.post('/api/users', (req, res) => {
   const { name, city } = req.body;
   if (!name) return res.status(400).json({ message: 'Name is required' });
-
-  const newUser = {
-    id: users.length + 1,
-    name: name,
-    city: city || 'Douala'
-  };
+  const newUser = { id: users.length + 1, name: name, city: city || 'Douala' };
   users.push(newUser);
   res.status(201).json({ message: 'User created', user: newUser });
 });
@@ -55,7 +52,5 @@ app.delete('/api/users/:id', (req, res) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-  console.log(`Front-end: http://localhost:${PORT}/`);
-  console.log(`API: http://localhost:${PORT}/api/users`);
+  console.log(`Server running on port ${PORT}`);
 });
