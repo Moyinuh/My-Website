@@ -2,15 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Snake</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyServer - Acode + Termux</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="canvas"></canvas>
-  <script src="render.js"></script><!-- defines canvas, ctx, draw() -->
-  <script src="input.js"></script><!-- attaches keyboard + touch listeners -->
-  <script src="game.js"></script> <!-- state, loop, boot -->
+  <div class="card">
+    <h1>MyServer is Running 🚀</h1>
+    <p>Acode + Termux + Express</p>
 
+    <h2>Add User</h2>
+    <input id="nameInput" placeholder="Enter name, e.g. Alex" />
+    <input id="cityInput" placeholder="Enter city, e.g. Douala" />
+    <button onclick="addUser()">Add User</button>
+
+    <h2>Users from Backend</h2>
+    <button onclick="loadUsers()">Reload Users</button>
+    <ul id="userList"></ul>
+
+    <p class="info">Front-end is served by the same Express server.<br>API is at <b>/api/users</b></p>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
