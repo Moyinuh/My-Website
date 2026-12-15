@@ -1,32 +1,38 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Let Express read JSON from frontend
 app.use(express.json());
 
-// Serve front-end files from /public folder - FIXED
+// Serve from BOTH places - so it works if files are in /public OR at root
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 
-// When someone opens / -> show login.html - FIXED
+// When someone opens / -> try to find login.html anywhere
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+  const inPublic = path.join(__dirname, 'public', 'login.html');
+  const atRoot = path.join(__dirname, 'login.html');
+  
+  if (fs.existsSync(inPublic)) {
+    return res.sendFile(inPublic);
+  }
+  if (fs.existsSync(atRoot)) {
+    return res.sendFile(atRoot);
+  }
+  res.send('login.html not found. Check GitHub - is login.html inside public/ folder or at root?');
 });
 
-// Fake database - in memory
 let users = [
   { id: 1, name: 'John', city: 'Douala' },
   { id: 2, name: 'Mary', city: 'Yaounde' }
 ];
 
-// ========== API ROUTES ==========
-// GET /api/users -> Get all users
 app.get('/api/users', (req, res) => {
   res.json(users);
 });
 
-// GET /api/users/:id -> Get one user
 app.get('/api/users/:id', (req, res) => {
   const id = Number(req.params.id);
   const user = users.find(u => u.id === id);
@@ -34,7 +40,6 @@ app.get('/api/users/:id', (req, res) => {
   res.json(user);
 });
 
-// POST /api/users -> Create user
 app.post('/api/users', (req, res) => {
   const { name, city } = req.body;
   if (!name) return res.status(400).json({ message: 'Name is required' });
@@ -43,14 +48,12 @@ app.post('/api/users', (req, res) => {
   res.status(201).json({ message: 'User created', user: newUser });
 });
 
-// DELETE /api/users/:id -> Delete user
 app.delete('/api/users/:id', (req, res) => {
   const id = Number(req.params.id);
   users = users.filter(u => u.id !== id);
   res.json({ message: 'User deleted' });
 });
 
-// Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
