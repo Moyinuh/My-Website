@@ -9,7 +9,7 @@ app.use(express.json());
 
 // Serve front-end files from /public folder
 // So http://localhost:3000/ shows index.html
-app.use(express.static(path.join(__dirname, 'public/Login.html')));
+app.use(express.static(path.join(__dirname, 'public/login.html')));
 
 // Fake database - in memory
 let users = [
